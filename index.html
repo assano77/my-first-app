@@ -36,6 +36,17 @@
   .seg button { flex:1; padding:9px 4px; font-size:14px; border:0; background:var(--card); color:var(--fg); }
   .seg button.on { background:var(--accent); color:#fff; }
   #save { width:100%; margin-top:16px; min-height:52px; font-size:17px; }
+  .panel { margin-top:14px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+  .panel h2 { font-size:14px; margin:0 0 10px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { padding:8px 12px; border-radius:999px; border:1px solid var(--line); background:var(--bg); color:var(--fg); font-size:14px; }
+  .chip:active { background:var(--accent); color:#fff; }
+  .panel textarea, .panel input[type=text] { flex:1; width:100%; font-size:16px; padding:8px; border-radius:8px;
+    border:1px solid var(--line); background:var(--bg); color:var(--fg); font-family:inherit; }
+  .panel .row:first-of-type { margin-top:0; }
+  .mini { padding:9px 14px; font-size:14px; min-height:0; }
+  .danger { color:#ff3b30; }
+  input[type=color] { width:44px; height:34px; border:1px solid var(--line); border-radius:8px; padding:2px; background:var(--card); }
   #modal { position:fixed; inset:0; background:rgba(0,0,0,.9); display:none; flex-direction:column; align-items:center;
     justify-content:center; gap:14px; padding:20px; z-index:10; color:#fff; text-align:center; font-size:14px; }
   #modal.show { display:flex; }
@@ -59,13 +70,35 @@
 
   <div id="stage">
     <canvas id="cv"></canvas>
-    <div id="hint">①と②の画像を選んでください<br>ドラッグで移動・ピンチで拡大縮小</div>
+    <div id="hint">①ベース画像を選んでください<br>②画像・文字はあとから追加できます<br>ドラッグで移動・ピンチで拡大縮小</div>
   </div>
 
-  <div class="row">
-    <label>透明度</label>
-    <input type="range" id="opacity" min="10" max="100" value="100">
+  <div class="panel">
+    <h2>文字を追加</h2>
+    <div class="chips" id="presets"></div>
+    <div class="row">
+      <input type="text" id="newText" placeholder="好きな文字を入力" maxlength="60">
+      <button class="btn primary mini" id="addText">追加</button>
+    </div>
   </div>
+
+  <div class="panel" id="selPanel" style="display:none">
+    <h2>選択中: <span id="selLabel"></span></h2>
+    <div id="textOpts">
+      <div class="row"><textarea id="editText" rows="2" maxlength="120"></textarea></div>
+      <div class="row">
+        <label>色</label><input type="color" id="color" value="#ffffff">
+        <select id="font"></select>
+      </div>
+      <div class="row">
+        <label>縁取り</label>
+        <div class="seg" id="strokeSeg"><button data-s="1" class="on">あり</button><button data-s="0">なし</button></div>
+      </div>
+    </div>
+    <div class="row"><label>透明度</label><input type="range" id="opacity" min="10" max="100" value="100"></div>
+    <div class="row"><button class="btn mini danger" id="del" style="width:100%">この要素を削除</button></div>
+  </div>
+
   <div class="row">
     <label>ベース表示</label>
     <div class="seg" id="fitSeg">
@@ -95,37 +128,79 @@
   const $ = id => document.getElementById(id);
   const cv = $('cv'), ctx = cv.getContext('2d');
   const stage = $('stage');
-  const st = { base:null, ov:null, cx:.5, cy:.5, w:.45, alpha:1, fit:'cover' };
+  const FONTS = [
+    ['ゴシック', '-apple-system, "Hiragino Sans", sans-serif'],
+    ['明朝', '"Hiragino Mincho ProN", serif'],
+    ['丸ゴ', '"Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", sans-serif'],
+    ['極太', '"Arial Black", "Hiragino Sans", sans-serif'],
+    ['筆記体', '"Snell Roundhand", "Apple Chancery", cursive'],
+    ['手書き', '"Marker Felt", "Hiragino Maru Gothic ProN", fantasy'],
+  ];
+  const PRESETS = ['ありがとう', 'おめでとう', 'Thank you', 'Happy Birthday', 'Congratulations', 'Love', 'Good Vibes', 'Merry Christmas', '#instagood'];
+
+  const st = { base:null, layers:[], sel:null, fit:'cover', nid:1 };
+  const selLayer = () => st.layers.find(l => l.id === st.sel) || null;
 
   function loadImage(file) {
     return new Promise((res, rej) => {
-      const url = URL.createObjectURL(file);
       const img = new Image();
-      img.onload = () => res(img);   // revoke しない（再描画・書き出しで使うため）
+      img.onload = () => res(img);
       img.onerror = rej;
-      img.src = url;
+      img.src = URL.createObjectURL(file);
     });
   }
 
-  // 任意サイズ S の正方形キャンバスに描画（preview=true で枠を描く）
+  // ---- レイヤー計算 ----
+  const scratch = document.createElement('canvas').getContext('2d');
+  function textFont(l, px) { return `700 ${px}px ${FONTS[l.font][1]}`; }
+  // 正規化座標(キャンバス幅=1)での幅・高さ
+  function dims(l) {
+    if (l.type === 'image') return { w:l.w, h:l.w * l.img.height / l.img.width };
+    scratch.font = textFont(l, 1000);
+    const lines = l.text.split('\n');
+    const w = Math.max(...lines.map(t => scratch.measureText(t).width)) / 1000 * l.size;
+    return { w:Math.max(w, .03), h:lines.length * l.size * 1.2 };
+  }
+  function hit(x, y) {
+    for (let i = st.layers.length - 1; i >= 0; i--) {
+      const l = st.layers[i], d = dims(l), m = .02;
+      if (Math.abs(x - l.cx) <= d.w / 2 + m && Math.abs(y - l.cy) <= d.h / 2 + m) return l;
+    }
+    return null;
+  }
+
+  // 任意サイズ S の正方形キャンバスに描画
   function draw(c, S, preview) {
     c.fillStyle = '#fff'; c.fillRect(0, 0, S, S);
-    if (!preview && !st.base) return;
     if (st.base) {
       const b = st.base, k = st.fit === 'cover'
         ? Math.max(S / b.width, S / b.height) : Math.min(S / b.width, S / b.height);
       const w = b.width * k, h = b.height * k;
       c.drawImage(b, (S - w) / 2, (S - h) / 2, w, h);
     }
-    if (st.ov) {
-      const o = st.ov, w = st.w * S, h = w * o.height / o.width;
-      c.save(); c.globalAlpha = st.alpha;
-      c.drawImage(o, st.cx * S - w / 2, st.cy * S - h / 2, w, h);
+    for (const l of st.layers) {
+      const d = dims(l);
+      c.save(); c.globalAlpha = l.alpha;
+      if (l.type === 'image') {
+        c.drawImage(l.img, (l.cx - d.w / 2) * S, (l.cy - d.h / 2) * S, d.w * S, d.h * S);
+      } else {
+        const px = l.size * S, lines = l.text.split('\n');
+        c.font = textFont(l, px); c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.lineJoin = 'round';
+        lines.forEach((t, i) => {
+          const y = (l.cy - d.h / 2) * S + px * 1.2 * (i + .5), x = l.cx * S;
+          if (l.stroke) {
+            const n = parseInt(l.color.slice(1), 16), lum = ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114);
+            c.strokeStyle = lum > 140 ? 'rgba(0,0,0,.85)' : 'rgba(255,255,255,.9)';
+            c.lineWidth = px * .14; c.strokeText(t, x, y);
+          }
+          c.fillStyle = l.color; c.fillText(t, x, y);
+        });
+      }
       c.restore();
-      if (preview && dragging) {
-        c.save(); c.strokeStyle = '#0a84ff'; c.lineWidth = 2 * (S / 360);
-        c.setLineDash([6, 4]);
-        c.strokeRect(st.cx * S - w / 2, st.cy * S - h / 2, w, h); c.restore();
+      if (preview && dragging && l.id === st.sel) {
+        c.save(); c.strokeStyle = '#0a84ff'; c.lineWidth = 2 * (S / 360); c.setLineDash([6, 4]);
+        c.strokeRect((l.cx - d.w / 2) * S, (l.cy - d.h / 2) * S, d.w * S, d.h * S); c.restore();
       }
     }
   }
@@ -135,26 +210,64 @@
     const S = Math.round(r.width * dpr);
     if (cv.width !== S) { cv.width = S; cv.height = S; }
     draw(ctx, S, true);
-    $('hint').style.display = (st.base && st.ov) ? 'none' : 'flex';
-    $('save').disabled = !(st.base && st.ov);
+    $('hint').style.display = st.base ? 'none' : 'flex';
+    $('save').disabled = !st.base;
   }
   window.addEventListener('resize', render);
 
-  // ---- 画像選択 ----
-  async function pick(input, key, label) {
-    const f = input.files[0]; if (!f) return;
-    try {
-      st[key] = await loadImage(f);
-      $(label).textContent = f.name.length > 18 ? f.name.slice(0, 15) + '…' : f.name;
-      if (key === 'ov') { st.cx = .5; st.cy = .5; st.w = .45; }
-      render();
-    } catch { alert('画像を読み込めませんでした'); }
-    input.value = '';
+  // ---- 選択パネル ----
+  function syncPanel() {
+    const l = selLayer(), p = $('selPanel');
+    if (!l) { p.style.display = 'none'; return; }
+    p.style.display = 'block';
+    $('selLabel').textContent = l.type === 'image' ? 'オーバーレイ画像' : '文字';
+    $('textOpts').style.display = l.type === 'text' ? 'block' : 'none';
+    $('opacity').value = Math.round(l.alpha * 100);
+    if (l.type === 'text') {
+      if (document.activeElement !== $('editText')) $('editText').value = l.text;
+      $('color').value = l.color; $('font').value = l.font;
+      document.querySelectorAll('#strokeSeg button').forEach(b => b.classList.toggle('on', (+b.dataset.s === 1) === l.stroke));
+    }
   }
-  $('baseIn').onchange = e => pick(e.target, 'base', 'baseName');
-  $('ovIn').onchange = e => pick(e.target, 'ov', 'ovName');
+  function select(l) { st.sel = l ? l.id : null; syncPanel(); }
 
-  // ---- タッチ操作（ドラッグ移動 / ピンチ拡縮）----
+  FONTS.forEach((f, i) => { const o = document.createElement('option'); o.value = i; o.textContent = f[0]; $('font').appendChild(o); });
+  PRESETS.forEach(t => {
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = t;
+    b.onclick = () => addText(t); $('presets').appendChild(b);
+  });
+
+  function addText(t) {
+    t = t.trim(); if (!t) return;
+    const l = { id:st.nid++, type:'text', text:t, cx:.5, cy:.5, size:.09, color:'#ffffff', font:0, stroke:true, alpha:1 };
+    // 長い文言は画面に収まるよう初期サイズを調整
+    const d = dims(l); if (d.w > .85) l.size *= .85 / d.w;
+    st.layers.push(l); select(l); render();
+  }
+  $('addText').onclick = () => { addText($('newText').value); $('newText').value = ''; };
+  $('newText').addEventListener('keydown', e => { if (e.key === 'Enter') $('addText').click(); });
+
+  // ---- 画像選択 ----
+  $('baseIn').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { st.base = await loadImage(f); $('baseName').textContent = f.name.length > 18 ? f.name.slice(0, 15) + '…' : f.name; render(); }
+    catch { alert('画像を読み込めませんでした'); }
+    e.target.value = '';
+  };
+  $('ovIn').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const img = await loadImage(f);
+      st.layers = st.layers.filter(l => l.type !== 'image');   // 画像オーバーレイは1枚（再選択で差し替え）
+      const l = { id:st.nid++, type:'image', img, cx:.5, cy:.5, w:.45, alpha:1 };
+      st.layers.unshift(l);   // 文字より奥に配置
+      $('ovName').textContent = f.name.length > 18 ? f.name.slice(0, 15) + '…' : f.name;
+      select(l); render();
+    } catch { alert('画像を読み込めませんでした'); }
+    e.target.value = '';
+  };
+
+  // ---- タッチ操作（タップで選択 / ドラッグ移動 / ピンチ拡縮）----
   const ptrs = new Map(); let dragging = false, lastDist = 0, lastMid = null;
   const info = () => {
     const p = [...ptrs.values()];
@@ -162,41 +275,63 @@
     return { mid:{ x:p[0].x, y:p[0].y }, dist:0 };
   };
   stage.addEventListener('pointerdown', e => {
-    if (!st.ov) return;
+    if (!st.layers.length) return;
+    if (ptrs.size === 0) {   // 1本目の指: 触れた要素を選択
+      const r = stage.getBoundingClientRect();
+      const h = hit((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+      if (h) { if (h.id !== st.sel) select(h); st.layers.splice(st.layers.indexOf(h), 1); st.layers.push(h); }
+      else if (!selLayer()) return;
+    }
     stage.setPointerCapture(e.pointerId);
     ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
     const i = info(); lastMid = i.mid; lastDist = i.dist; dragging = true; render();
   });
   stage.addEventListener('pointermove', e => {
-    if (!ptrs.has(e.pointerId)) return;
+    const l = selLayer();
+    if (!ptrs.has(e.pointerId) || !l) return;
     ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
     const i = info(), r = stage.getBoundingClientRect();
-    st.cx += (i.mid.x - lastMid.x) / r.width;
-    st.cy += (i.mid.y - lastMid.y) / r.height;
+    l.cx += (i.mid.x - lastMid.x) / r.width;
+    l.cy += (i.mid.y - lastMid.y) / r.height;
     if (ptrs.size >= 2 && lastDist > 0) {
-      st.w = Math.min(3, Math.max(.05, st.w * i.dist / lastDist));
+      const k = i.dist / lastDist;
+      if (l.type === 'image') l.w = Math.min(3, Math.max(.05, l.w * k));
+      else l.size = Math.min(.6, Math.max(.02, l.size * k));
     }
-    st.cx = Math.min(1.2, Math.max(-.2, st.cx));
-    st.cy = Math.min(1.2, Math.max(-.2, st.cy));
+    l.cx = Math.min(1.2, Math.max(-.2, l.cx));
+    l.cy = Math.min(1.2, Math.max(-.2, l.cy));
     lastMid = i.mid; lastDist = i.dist; render();
   });
   const end = e => {
     ptrs.delete(e.pointerId);
-    if (ptrs.size === 0) { dragging = false; } else { const i = info(); lastMid = i.mid; lastDist = i.dist; }
+    if (ptrs.size === 0) dragging = false; else { const i = info(); lastMid = i.mid; lastDist = i.dist; }
     render();
   };
   stage.addEventListener('pointerup', end);
   stage.addEventListener('pointercancel', end);
   // PC確認用: ホイールで拡縮
   stage.addEventListener('wheel', e => {
-    if (!st.ov) return; e.preventDefault();
-    st.w = Math.min(3, Math.max(.05, st.w * (e.deltaY < 0 ? 1.05 : .95))); render();
+    const l = selLayer(); if (!l) return; e.preventDefault();
+    const k = e.deltaY < 0 ? 1.05 : .95;
+    if (l.type === 'image') l.w = Math.min(3, Math.max(.05, l.w * k)); else l.size = Math.min(.6, Math.max(.02, l.size * k));
+    render();
   }, { passive:false });
-  // Safari のジェスチャーによるページズーム防止
   ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
 
-  // ---- 設定 ----
-  $('opacity').oninput = e => { st.alpha = e.target.value / 100; render(); };
+  // ---- 選択中要素の編集 ----
+  $('opacity').oninput = e => { const l = selLayer(); if (l) { l.alpha = e.target.value / 100; render(); } };
+  $('editText').oninput = e => { const l = selLayer(); if (l && l.type === 'text') { l.text = e.target.value || ' '; render(); } };
+  $('color').oninput = e => { const l = selLayer(); if (l) { l.color = e.target.value; render(); } };
+  $('font').onchange = e => { const l = selLayer(); if (l) { l.font = +e.target.value; render(); } };
+  document.querySelectorAll('#strokeSeg button').forEach(b => b.onclick = () => {
+    const l = selLayer(); if (!l) return; l.stroke = b.dataset.s === '1'; syncPanel(); render();
+  });
+  $('del').onclick = () => {
+    const l = selLayer(); if (!l) return;
+    st.layers = st.layers.filter(x => x !== l);
+    if (l.type === 'image') $('ovName').textContent = '未選択';
+    select(null); render();
+  };
   document.querySelectorAll('#fitSeg button').forEach(b => b.onclick = () => {
     document.querySelectorAll('#fitSeg button').forEach(x => x.classList.toggle('on', x === b));
     st.fit = b.dataset.fit; render();
