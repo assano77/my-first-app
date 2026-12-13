@@ -264,15 +264,65 @@ Mac につないで Xcode で iPhone を選ぶと、iPhone の設定に「デベ
 
 ---
 
-## アプリを新しいバージョンに更新するとき
+## 微調整・機能追加の進め方
 
-Claude に機能追加を頼んだあとなどは、次の手順で更新します。**記録は引き継がれます。**
+### 準備（最初の 1 回だけ）：GitHub Desktop で「最新版を受け取る」仕組みを作る
 
-1. ステップ 3 と同じ方法で、新しい ZIP をダウンロードして展開
-2. 新しいフォルダの `RunLog.xcodeproj` を開く
-3. ステップ 4 の **Team** と **Bundle Identifier を前と同じ** に設定
-4. iPhone をつないで **▶**
-5. 古いフォルダは削除して OK
+ZIP を毎回ダウンロードする代わりに、**GitHub Desktop**（無料）を使うと、ボタン 1 つで最新のコードに更新できます。
+
+1. Mac で https://desktop.github.com を開き、GitHub Desktop をダウンロードしてインストール
+2. 起動して **Sign in to GitHub.com** → GitHub アカウントでログイン
+3. **File → Clone Repository…** → 一覧から **assano77/my-first-app** を選ぶ
+   - **Local Path**（保存先）は `書類` など、わかりやすい場所に → **Clone**
+4. 画面上部の **Current Branch** をクリック → 作業中のブランチ（例：`claude/wizardly-hawking-8bpyep`）を選ぶ
+5. 保存先フォルダの **`RunLog.xcodeproj`** を Xcode で開き、ステップ 4 の **Team** と **Bundle Identifier** を設定（前と同じもの）
+6. ▶ で iPhone に入れて、記録が残っていることを確認
+7. 以後は ZIP のフォルダではなく、**このフォルダ** を使います（ZIP のフォルダは削除して OK）
+
+### 毎回の流れ
+
+```
+① Claude に依頼する
+      ↓
+② Claude がコードを直して GitHub に上げる
+      ↓
+③ GitHub Desktop で最新版を受け取る（Fetch → Pull）
+      ↓
+④ Xcode で ▶ → iPhone で確認
+      ↓
+⑤ 気になる点があれば ① に戻る
+```
+
+**① 依頼のコツ**
+
+- 「**どの画面の・どこを・どうしたい**」を書く（例：「ラン画面の距離の数字をもっと大きく」「1km ごとに音声で知らせてほしい」）
+- **スクリーンショット** があると確実です（iPhone：サイドボタン＋音量を上げるボタン）
+- 一度に頼むのは **1〜3 個** くらいがおすすめ。確認しながら少しずつ進めると、問題が起きても原因がわかりやすいです
+- 新しいセッションで頼むときは、最初に「**`claude/wizardly-hawking-8bpyep` ブランチの続きから**」と伝えてください
+
+**③ 最新版を受け取る**
+
+1. GitHub Desktop を開く
+2. 上部の **Fetch origin** を押す → **Pull origin** に変わったらもう一度押す
+3. Xcode を開いていれば、変更が自動で反映されます（「Reload」と聞かれたら Reload）
+
+> GitHub Desktop で「変更があります（Changes）」と出て Pull できないとき：
+> Team の設定などが手元で変わっているだけなので、**Stash changes**（一時退避）を選んで Pull し、Xcode で Team をもう一度選べば OK です。
+
+**④ 確認**
+
+- **ビルドでエラーが出たら**：エラー文かスクリーンショットを Claude に送る
+- **記録は消えません**（Bundle Identifier が同じなら、上書き更新になります）
+
+### 走らずに動作を確認する（シミュレーター）
+
+見た目の調整なら、**Mac の中の仮想 iPhone（シミュレーター）** で確認できます。
+
+1. Xcode 上部の実行先で **iPhone 17**（iOS Simulators の中）を選んで ▶
+2. Mac 上に iPhone の画面が出ます（初回は起動に少し時間がかかります）
+3. GPS は、シミュレーターのメニュー **Features → Location → City Run** を選ぶと、**走っているような位置情報** が流れます
+   - これで START を押すと距離が伸びていくので、計測画面の確認ができます
+   - カメラはシミュレーターでは使えません（ライブラリの写真は使えます）
 
 ---
 
