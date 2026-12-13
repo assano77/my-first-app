@@ -298,16 +298,42 @@ struct HoldToFinishButton: View {
     }
 }
 
+/// スタート前の 3・2・1（黒い背景に、1 秒ごとに減っていくリング）
 struct CountdownOverlay: View {
     let value: Int
+    @State private var progress: CGFloat = 1
 
     var body: some View {
         ZStack {
-            Theme.accent.ignoresSafeArea()
-            Text("\(value)")
-                .font(.system(size: 260, weight: .black).width(.compressed))
-                .foregroundStyle(.black)
-                .contentTransition(.numericText(countsDown: true))
+            Color.black.ignoresSafeArea()
+            Circle()
+                .stroke(Color.white.opacity(0.08), lineWidth: 14)
+                .frame(width: 260, height: 260)
+            Circle()
+                .trim(from: 0, to: progress)
+                .stroke(Theme.accent, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .frame(width: 260, height: 260)
+            VStack(spacing: 6) {
+                Text("\(value)")
+                    .font(.system(size: 120, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.white)
+                    .contentTransition(.numericText(countsDown: true))
+                Text("READY")
+                    .font(.caps(12, weight: .bold))
+                    .tracking(4)
+                    .foregroundStyle(Theme.secondary)
+            }
+        }
+        .onChange(of: value, initial: true) { _, _ in
+            var reset = Transaction()
+            reset.disablesAnimations = true
+            withTransaction(reset) { progress = 1 }
+            Task { @MainActor in
+                await Task.yield()
+                withAnimation(.linear(duration: 1)) { progress = 0 }
+            }
         }
     }
 }

@@ -153,7 +153,7 @@ private struct PhotoComposerSection: View {
         if let rendered {
             VStack(spacing: 12) {
                 ShareLink(item: Image(uiImage: rendered),
-                          preview: SharePreview("RunLog", image: Image(uiImage: rendered))) {
+                          preview: SharePreview("R-Log", image: Image(uiImage: rendered))) {
                     PrimaryActionLabel(title: "Instagram などに共有", systemImage: "square.and.arrow.up",
                                        tint: style.color.color)
                 }

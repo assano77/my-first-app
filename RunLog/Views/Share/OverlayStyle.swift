@@ -3,7 +3,7 @@ import SwiftUI
 /// シェア画像・動画に重ねるステッカーの見た目
 struct OverlayStyle: Hashable {
     var template: OverlayTemplate = .bold
-    var color: OverlayColor = .volt
+    var color: OverlayColor = .brand
     var font: OverlayFont = .standard
     /// 数字・文字の大きさ（1.0 = 最大の標準サイズ。写真が主役になるよう少し小さめが初期値）
     var textScale: Double = 0.75
@@ -31,16 +31,16 @@ enum OverlayTemplate: String, CaseIterable, Identifiable {
 }
 
 enum OverlayColor: String, CaseIterable, Identifiable {
-    case volt, white, orange, pink, cyan
+    case brand, white, orange, pink, mint
     var id: String { rawValue }
 
     var color: Color {
         switch self {
-        case .volt: return Theme.accent
+        case .brand: return Theme.accent
         case .white: return .white
         case .orange: return Color(red: 1.0, green: 0.48, blue: 0.12)
         case .pink: return Color(red: 1.0, green: 0.33, blue: 0.6)
-        case .cyan: return Color(red: 0.3, green: 0.85, blue: 1.0)
+        case .mint: return Color(red: 0.35, green: 0.92, blue: 0.72)
         }
     }
 }

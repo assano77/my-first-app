@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 
 enum Theme {
-    /// メインカラー（ボルトイエロー）
-    static let accent = Color(red: 0.843, green: 1.0, blue: 0.231)
+    /// メインカラー（R-Log ブルー）
+    static let accent = Color(red: 0.12, green: 0.63, blue: 1.0)
     static let background = Color.black
     static let card = Color.white.opacity(0.06)
     static let stroke = Color.white.opacity(0.09)

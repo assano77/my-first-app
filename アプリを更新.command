@@ -1,6 +1,6 @@
 #!/bin/bash
 # ------------------------------------------------------------
-# RunLog を最新版にして iPhone に入れるスクリプト
+# R-Log を最新版にして iPhone に入れるスクリプト
 # 使い方：GitHub Desktop で Pull origin → このファイルをダブルクリック
 #   1. GitHub から最新版を取り込む（できない場合は GitHub Desktop で取り込んだ版を使う）
 #   2. つながっている iPhone を探す
@@ -167,5 +167,5 @@ xcrun devicectl device install app --device "$DEVICE_ID" "$APP" >> "$LOG" 2>&1 \
   || { tail -n 15 "$LOG"; fail "インストールに失敗しました。iPhone のロックを解除して、もう一度ダブルクリックしてください。"; }
 xcrun devicectl device process launch --device "$DEVICE_ID" "$BUNDLE_ID" >> "$LOG" 2>&1 || true
 
-printf "\n\033[1;32m✔ 完了！iPhone で RunLog を確認してください\033[0m\n\n"
+printf "\n\033[1;32m✔ 完了！iPhone で R-Log を確認してください\033[0m\n\n"
 read -r -p "Enter キーを押すと閉じます"

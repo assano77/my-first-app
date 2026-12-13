@@ -82,7 +82,7 @@ enum VideoExporter {
 
         // 4. 書き出し
         let output = FileManager.default.temporaryDirectory
-            .appendingPathComponent("RunLog-\(UUID().uuidString).mov")
+            .appendingPathComponent("R-Log-\(UUID().uuidString).mov")
         guard let session = AVAssetExportSession(asset: composition,
                                                  presetName: AVAssetExportPresetHighestQuality) else {
             throw ExportError.cannotCreate

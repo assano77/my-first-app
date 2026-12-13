@@ -339,9 +339,8 @@ struct OverlayCanvas: View {
             Spacer()
             if let w = run.weather {
                 HStack(alignment: .center, spacing: 34 * s) {
-                    Image(systemName: w.symbolName)
-                        .symbolRenderingMode(.multicolor)
-                        .font(.system(size: 150 * t))
+                    WeatherGlyph(weather: w)
+                        .frame(width: 170 * t, height: 170 * t)
                     VStack(alignment: .leading, spacing: 4 * s) {
                         bigNumber(w.temperatureText, size: 170)
                         Text("\(w.conditionText)・体感 \(String(format: "%.0f℃", w.apparentTemperature))")
@@ -381,6 +380,9 @@ struct OverlayCanvas: View {
                 .fill(tint)
                 .frame(height: 4 * s)
             statRow(valueSize: 70)
+            if run.weather != nil {
+                weatherCredit
+            }
         }
         .padding(72 * s)
     }
@@ -405,8 +407,8 @@ struct OverlayCanvas: View {
             HStack {
                 VStack(alignment: .leading, spacing: 10 * s) {
                     HStack(spacing: 10 * s) {
-                        Image(systemName: "figure.run")
-                            .foregroundStyle(tint)
+                        RLogMark(color: tint)
+                            .frame(width: 26 * t, height: 26 * t)
                         Text(Fmt.shortDate(run.startDate))
                     }
                     .font(f.label(24 * t))
@@ -420,12 +422,13 @@ struct OverlayCanvas: View {
                         .font(f.label(30 * t))
                     if let w = run.weather {
                         HStack(spacing: 14 * s) {
-                            Image(systemName: w.symbolName)
-                                .symbolRenderingMode(.multicolor)
+                            WeatherGlyph(weather: w)
+                                .frame(width: 30 * t, height: 30 * t)
                             Text(w.temperatureText)
                             Text("WBGT \(w.wbgtText)")
                         }
                         .font(f.text(24 * t))
+                        weatherCredit
                     }
                 }
                 .padding(36 * s)
@@ -444,10 +447,9 @@ struct OverlayCanvas: View {
 
     private var brand: some View {
         HStack(spacing: 10 * s) {
-            Image(systemName: "figure.run")
-                .font(.system(size: 30 * t, weight: .black))
-                .foregroundStyle(tint)
-            Text("RUNLOG")
+            RLogMark(color: tint)
+                .frame(width: 32 * t, height: 32 * t)
+            Text("R-LOG")
                 .font(f.label(30 * t))
                 .tracking(4 * t)
         }
@@ -515,24 +517,35 @@ struct OverlayCanvas: View {
     @ViewBuilder
     private func weatherLine(size: CGFloat = 28) -> some View {
         if let w = run.weather {
-            HStack(spacing: 26 * s) {
-                HStack(spacing: 8 * s) {
-                    Image(systemName: w.symbolName)
-                        .symbolRenderingMode(.multicolor)
-                    Text(w.temperatureText)
+            VStack(alignment: .leading, spacing: 6 * s) {
+                HStack(spacing: 26 * s) {
+                    HStack(spacing: 8 * s) {
+                        WeatherGlyph(weather: w)
+                            .frame(width: size * 1.2 * t, height: size * 1.2 * t)
+                        Text(w.temperatureText)
+                    }
+                    Text("湿度 \(w.humidityText)")
+                    HStack(spacing: 6 * s) {
+                        WindArrowShape()
+                            .fill(Color.white)
+                            .frame(width: size * 0.5 * t, height: size * 0.6 * t)
+                            .rotationEffect(.degrees(w.windDirection + 180))
+                        Text(w.windText)
+                    }
+                    Text("WBGT \(w.wbgtText)")
                 }
-                Text("湿度 \(w.humidityText)")
-                HStack(spacing: 6 * s) {
-                    Image(systemName: "location.north.fill")
-                        .font(.system(size: size * 0.7 * t))
-                        .rotationEffect(.degrees(w.windDirection + 180))
-                    Text(w.windText)
-                }
-                Text("WBGT \(w.wbgtText)")
+                .font(f.text(size * t))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                weatherCredit
             }
-            .font(f.text(size * t))
-            .lineLimit(1)
-            .minimumScaleFactor(0.5)
         }
+    }
+
+    /// 天気データの出典（Open-Meteo の利用条件 CC BY 4.0 による表示）
+    private var weatherCredit: some View {
+        Text("Weather data: Open-Meteo.com")
+            .font(.system(size: 15 * t, weight: .medium))
+            .opacity(0.55)
     }
 }

@@ -1,4 +1,6 @@
-# RunLog（iPhone ランニングアプリ）開発メモ
+# R-Log（iPhone ランニングアプリ）開発メモ
+
+- アプリの表示名は **R-Log**（旧 RunLog）。Xcode のプロジェクト名・ターゲット名・フォルダ名・Bundle ID は `RunLog` のまま（変えると記録やスクリプトが壊れる）。
 
 ## ユーザーについて
 
@@ -78,10 +80,12 @@
 
 ## 開発の注意
 
+- **権利まわり**：他社アプリ（Nike Run Club・Strava など）の名前・ロゴ・特徴的な見た目は使わない。メインカラーは R-Log ブルー（黄緑の「ボルト」系は使わない）。シェア画像（外部に投稿されるもの）には SF Symbols を使わず、`RLogGlyphs.swift` のオリジナルの絵を使う。天気を表示する場所には Open-Meteo の出典を出す（CC BY 4.0）。
+
 - **作業ブランチは `main`**。ユーザーは **`main` への直接 push を許可している**（2026-12 にユーザー本人が依頼）。GitHub Desktop も `main` を選んでいる。作業前に `git fetch` して最新の `main` から始める。
 - セッションの都合で `main` 以外のブランチに push した場合は、作業後に `main` へ取り込む（fast-forward / merge）。取り込めないときは、そのことと GitHub Desktop で切り替えるブランチ名をユーザーに伝える。
 - `アプリを更新.command`（**ユーザーの Mac で動作確認済み**）：git pull を試みる（ターミナルの git には GitHub の認証がないので失敗することが多い → GitHub Desktop で Pull 済みの版を使う）→ xcodebuild（-target RunLog、DEVELOPMENT_TEAM を指定）→ `xcrun devicectl` で iPhone にインストール・起動。組み立て用ファイルは iCloud 同期を避けて `~/Library/Caches/RunLog-build` に置く。ユーザーの Team ID は `65A323HDYK`。
-- `RunLog.xcodeproj/project.pbxproj` は、ユーザーの手元で Team（`DEVELOPMENT_TEAM`）が変更されていることがある。不要な変更は避ける。変更した場合は「Stash changes が必要になるかもしれない」ことを伝える。
+- `RunLog.xcodeproj/project.pbxproj` には Team ID（`65A323HDYK`）をコミット済み。それでも pbxproj を変更したときは、Pull でエラーになったら GitHub Desktop の Changes で project.pbxproj を **Discard changes** してから Pull するよう伝える。
 - プロジェクトは Xcode のフォルダ同期（objectVersion 77）を使っているので、`RunLog/` 以下にファイルを追加しても `project.pbxproj` の編集は不要。
 - クラウド環境（Linux）では Swift をビルドできない。変更後は「Mac で未ビルド」であることを正直に伝え、エラーが出たら送ってもらう。
 - Bundle Identifier（`com.assano77.runlog`）は変えない（変えると記録が引き継がれない）。

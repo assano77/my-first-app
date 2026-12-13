@@ -25,6 +25,7 @@ struct WeatherStrip: View {
                 miniItem("humidity.fill", weather.humidityText)
                 miniItem("gauge.with.dots.needle.33percent", weather.pressureText)
             }
+            WeatherCredit()
         }
         .padding(16)
         .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
@@ -103,6 +104,7 @@ struct WeatherCard: View {
                 windCell
                 cell("気圧", weather.pressureText, symbol: "gauge.with.dots.needle.33percent")
             }
+            WeatherCredit()
         }
         .padding(18)
         .background(CardBackground())
@@ -137,6 +139,16 @@ struct WeatherCard: View {
                 .foregroundStyle(Theme.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// 天気データの出典（Open-Meteo の利用条件 CC BY 4.0 による表示）
+struct WeatherCredit: View {
+    var body: some View {
+        Link("天気データ：Open-Meteo.com", destination: URL(string: "https://open-meteo.com/")!)
+            .font(.system(size: 10))
+            .foregroundStyle(Theme.tertiary)
+            .frame(maxWidth: .infinity, alignment: .trailing)
     }
 }
 

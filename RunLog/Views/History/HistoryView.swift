@@ -39,7 +39,7 @@ struct HistoryView: View {
                 if !runs.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
                         ShareLink(item: CSVExport(runs: runs),
-                                  preview: SharePreview("RunLog.csv")) {
+                                  preview: SharePreview("R-Log.csv")) {
                             Image(systemName: "square.and.arrow.up")
                         }
                     }
@@ -182,6 +182,6 @@ struct CSVExport: Transferable {
         DataRepresentation(exportedContentType: .commaSeparatedText) { export in
             Data(export.text.utf8)
         }
-        .suggestedFileName("RunLog.csv")
+        .suggestedFileName("R-Log.csv")
     }
 }
