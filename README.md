@@ -4,16 +4,29 @@ iPhone 用のランニング記録アプリ（SwiftUI / iOS 26 以降）。
 
 ## 📲 アプリを更新するとき（早見表）
 
-Claude にアプリを直してもらったあとは、毎回この手順で iPhone に反映します。
+Claude にアプリを直してもらったあと、7 日ごとの入れ直しも、**これだけ** です。
 
-1. Mac で **GitHub Desktop** を開く
-2. 上部の **Current Branch** が `claude/wizardly-hawking-8bpyep` になっているか確認
-3. 上部の **Fetch origin** を押す → **Pull origin** に変わったら、もう一度押す
-4. 左の **History** タブで、一番上が今回の更新になっているか確認
-5. Xcode でメニューの **Product → Clean Build Folder**（`⌘` + `Shift` + `K`）
-6. Xcode 上部中央の実行先が **自分の iPhone** になっているか確認して **▶** を押す
+1. iPhone を Mac につなぐ（または同じ Wi-Fi にする）・**ロックを解除** しておく
+2. `my-first-app` フォルダの **「アプリを更新.command」をダブルクリック**
+3. 黒い画面に **「✔ 完了！」** と出たら、iPhone で確認
 
-うまくいかないときは、下の「困ったときは」を見るか、画面のスクリーンショットを Claude に送ってください。
+> 💡 **「アプリを更新.command」を Dock の右側（ゴミ箱の左）にドラッグ** しておくと、次からは Dock のアイコンを 1 回クリックするだけで更新できます。
+> フォルダの場所は、GitHub Desktop のメニュー **Repository → Show in Finder** で開けます。
+
+**初回だけ出るかもしれない確認**
+- 「ターミナルが"書類"フォルダ内のファイルにアクセスしようとしています」→ **許可**
+- 「codesign がキーチェーンにアクセスしようとしています」→ Mac のパスワードを入力して **常に許可**
+- 「開発元が未確認のため開けません」→ ファイルを **右クリック → 開く → 開く**
+
+**赤い ✖ が出たら**：黒い画面のスクリーンショットを Claude に送ってください。
+
+<details>
+<summary>スクリプトが使えないときの手動の手順</summary>
+
+1. GitHub Desktop で **Fetch origin** → **Pull origin**
+2. Xcode で実行先が自分の iPhone になっているか確認して **▶**
+
+</details>
 
 ## 機能
 
