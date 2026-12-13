@@ -5,6 +5,10 @@ struct OverlayStyle: Hashable {
     var template: OverlayTemplate = .bold
     var color: OverlayColor = .volt
     var font: OverlayFont = .standard
+    /// 数字・文字の大きさ（1.0 = 最大の標準サイズ。写真が主役になるよう少し小さめが初期値）
+    var textScale: Double = 0.75
+
+    static let textScaleRange: ClosedRange<Double> = 0.45...1.2
 }
 
 enum OverlayTemplate: String, CaseIterable, Identifiable {

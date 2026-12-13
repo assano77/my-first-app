@@ -127,6 +127,9 @@ private struct PhotoComposerSection: View {
             }
         }
         .task(id: RenderKey(style: style, aspect: aspect, version: photoVersion)) {
+            // スライダーを動かしている間は書き出しを待つ
+            try? await Task.sleep(for: .milliseconds(200))
+            guard !Task.isCancelled else { return }
             rendered = render()
         }
     }
@@ -467,7 +470,7 @@ struct OverlayStylePicker: View {
                             } label: {
                                 VStack(spacing: 6) {
                                     OverlayCanvas(run: run, photo: nil,
-                                                  style: OverlayStyle(template: template, color: style.color, font: style.font),
+                                                  style: OverlayStyle(template: template, color: style.color, font: style.font, textScale: style.textScale),
                                                   size: CGSize(width: 88, height: 110))
                                         .background(Color(white: 0.14))
                                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -503,6 +506,25 @@ struct OverlayStylePicker: View {
                         }
                         .buttonStyle(.plain)
                     }
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    SectionLabel("TEXT SIZE")
+                    Spacer()
+                    Text("\(Int((style.textScale * 100).rounded()))%")
+                        .font(.system(size: 12, weight: .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.secondary)
+                }
+                HStack(spacing: 12) {
+                    Image(systemName: "textformat.size.smaller")
+                        .foregroundStyle(Theme.secondary)
+                    Slider(value: $style.textScale, in: OverlayStyle.textScaleRange, step: 0.05)
+                        .tint(style.color.color)
+                    Image(systemName: "textformat.size.larger")
+                        .foregroundStyle(Theme.secondary)
                 }
             }
 

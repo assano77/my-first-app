@@ -12,6 +12,7 @@ struct HistoryView: View {
                 VStack(spacing: 14) {
                     if !runs.isEmpty {
                         SummaryHeader(runs: runs)
+                        RunTrendChart(runs: runs)
                     }
                     ForEach(runs) { run in
                         NavigationLink(value: run) {

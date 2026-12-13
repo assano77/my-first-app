@@ -141,6 +141,10 @@ struct SplitsView: View {
 
         VStack(alignment: .leading, spacing: 12) {
             SectionLabel("SPLITS")
+            if items.count >= 2 {
+                SplitPaceChart(run: run)
+                    .padding(.bottom, 8)
+            }
             ForEach(items) { row in
                 HStack(spacing: 12) {
                     Text(row.label)

@@ -32,6 +32,8 @@ struct OverlayCanvas: View {
 
     /// 1080px 基準の倍率（横長・正方形でもはみ出さないよう高さも考慮）
     private var s: CGFloat { min(size.width, size.height * 0.8) / 1080 }
+    /// 文字用の倍率（大きさスライダーを反映）
+    private var t: CGFloat { s * CGFloat(style.textScale) }
     private var tint: Color { style.color.color }
     private var f: OverlayFont { style.font }
 
@@ -78,7 +80,7 @@ struct OverlayCanvas: View {
                 brand
                 Spacer()
                 Text(Fmt.shortDate(run.startDate))
-                    .font(f.label(30 * s))
+                    .font(f.label(30 * t))
             }
             Spacer()
             if run.hasRoute {
@@ -89,8 +91,8 @@ struct OverlayCanvas: View {
             bigNumber(Fmt.km(run.distance), size: 320)
                 .padding(.bottom, -20 * s)
             Text("KILOMETERS")
-                .font(f.label(34 * s))
-                .tracking(10 * s)
+                .font(f.label(34 * t))
+                .tracking(10 * t)
                 .foregroundStyle(tint)
                 .padding(.bottom, 40 * s)
             HStack(alignment: .top, spacing: 70 * s) {
@@ -133,9 +135,9 @@ struct OverlayCanvas: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 6 * s) {
                     Text(Fmt.runTitle(run.startDate))
-                        .font(f.text(44 * s))
+                        .font(f.text(44 * t))
                     Text(Fmt.date(run.startDate))
-                        .font(f.text(26 * s))
+                        .font(f.text(26 * t))
                         .opacity(0.8)
                 }
                 Spacer()
@@ -165,9 +167,9 @@ struct OverlayCanvas: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 6 * s) {
                         Text(Fmt.runTitle(run.startDate))
-                            .font(f.text(38 * s))
+                            .font(f.text(38 * t))
                         Text(Fmt.date(run.startDate))
-                            .font(f.text(24 * s))
+                            .font(f.text(24 * t))
                             .opacity(0.7)
                     }
                     Spacer()
@@ -205,18 +207,18 @@ struct OverlayCanvas: View {
                 .stroke(Color.white.opacity(0.5), style: StrokeStyle(lineWidth: 3 * s, dash: [8 * s, 10 * s]))
             VStack(spacing: 8 * s) {
                 Text(Fmt.shortDate(run.startDate))
-                    .font(f.label(24 * s))
+                    .font(f.label(24 * t))
                     .opacity(0.8)
                 bigNumber(Fmt.km(run.distance), size: 190)
                 Text("KILOMETERS")
-                    .font(f.label(26 * s))
-                    .tracking(8 * s)
+                    .font(f.label(26 * t))
+                    .tracking(8 * t)
                     .foregroundStyle(tint)
                 HStack(spacing: 30 * s) {
                     Text("\(Fmt.pace(run.averagePace))/km")
                     Text(Fmt.duration(run.duration))
                 }
-                .font(f.label(32 * s))
+                .font(f.label(32 * t))
                 .padding(.top, 10 * s)
                 brand
                     .scaleEffect(0.8)
@@ -236,18 +238,18 @@ struct OverlayCanvas: View {
                 bigNumber(Fmt.km(run.distance), size: 250)
                     .foregroundStyle(tint)
                 Text("KM")
-                    .font(f.display(80 * s))
+                    .font(f.display(80 * t))
                     .foregroundStyle(tint)
             }
             HStack(alignment: .firstTextBaseline, spacing: 10 * s) {
                 bigNumber(Fmt.pace(run.averagePace), size: 250)
                 Text("/KM")
-                    .font(f.display(80 * s))
+                    .font(f.display(80 * t))
             }
             bigNumber(Fmt.duration(run.duration), size: 250)
             VStack(alignment: .leading, spacing: 18 * s) {
                 Text("\(Fmt.runTitle(run.startDate))・\(Fmt.date(run.startDate))")
-                    .font(f.text(28 * s))
+                    .font(f.text(28 * t))
                 weatherLine(size: 26)
                 brand
             }
@@ -271,31 +273,31 @@ struct OverlayCanvas: View {
                 brand
                 Spacer()
                 Text(Fmt.shortDate(run.startDate))
-                    .font(f.label(28 * s))
+                    .font(f.label(28 * t))
             }
             Spacer()
             HStack(alignment: .firstTextBaseline, spacing: 10 * s) {
                 bigNumber(Fmt.km(run.distance), size: 170)
                 Text("KM")
-                    .font(f.label(40 * s))
+                    .font(f.label(40 * t))
                     .foregroundStyle(tint)
                 Spacer()
                 VStack(alignment: .trailing, spacing: 6 * s) {
                     Text(Fmt.duration(run.duration))
                     Text("\(Fmt.pace(run.averagePace))/km")
                 }
-                .font(f.label(34 * s))
+                .font(f.label(34 * t))
             }
             .padding(.bottom, 10 * s)
 
             ForEach(shown) { row in
                 HStack(spacing: 20 * s) {
                     Text(row.label)
-                        .font(f.label(24 * s))
+                        .font(f.label(24 * t))
                         .frame(width: 90 * s, alignment: .leading)
                         .opacity(0.7)
                     Text(Fmt.pace(row.pace))
-                        .font(f.display(40 * s))
+                        .font(f.display(40 * t))
                         .frame(width: 150 * s, alignment: .leading)
                     GeometryReader { geo in
                         Capsule()
@@ -309,7 +311,7 @@ struct OverlayCanvas: View {
             }
             if rows.count > shown.count {
                 Text("ほか \(rows.count - shown.count) 区間")
-                    .font(f.text(22 * s))
+                    .font(f.text(22 * t))
                     .opacity(0.6)
             }
             weatherLine(size: 24)
@@ -332,18 +334,18 @@ struct OverlayCanvas: View {
                 brand
                 Spacer()
                 Text(Fmt.date(run.startDate))
-                    .font(f.text(26 * s))
+                    .font(f.text(26 * t))
             }
             Spacer()
             if let w = run.weather {
                 HStack(alignment: .center, spacing: 34 * s) {
                     Image(systemName: w.symbolName)
                         .symbolRenderingMode(.multicolor)
-                        .font(.system(size: 150 * s))
+                        .font(.system(size: 150 * t))
                     VStack(alignment: .leading, spacing: 4 * s) {
                         bigNumber(w.temperatureText, size: 170)
                         Text("\(w.conditionText)・体感 \(String(format: "%.0f℃", w.apparentTemperature))")
-                            .font(f.text(30 * s))
+                            .font(f.text(30 * t))
                             .opacity(0.85)
                     }
                 }
@@ -356,15 +358,15 @@ struct OverlayCanvas: View {
                         weatherCell("PRESSURE", w.pressureText)
                         VStack(alignment: .leading, spacing: 4 * s) {
                             Text("WBGT")
-                                .font(f.label(22 * s))
-                                .tracking(3 * s)
+                                .font(f.label(22 * t))
+                                .tracking(3 * t)
                                 .opacity(0.7)
                             HStack(alignment: .firstTextBaseline, spacing: 12 * s) {
                                 Text(w.wbgtText)
-                                    .font(f.display(56 * s))
+                                    .font(f.display(56 * t))
                                     .foregroundStyle(w.wbgtLevel.color)
                                 Text(w.wbgtLevel.label)
-                                    .font(f.text(24 * s))
+                                    .font(f.text(24 * t))
                                     .foregroundStyle(w.wbgtLevel.color)
                             }
                         }
@@ -372,7 +374,7 @@ struct OverlayCanvas: View {
                 }
             } else {
                 Text("天気データなし")
-                    .font(f.text(36 * s))
+                    .font(f.text(36 * t))
                     .opacity(0.7)
             }
             Rectangle()
@@ -386,11 +388,11 @@ struct OverlayCanvas: View {
     private func weatherCell(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 4 * s) {
             Text(label)
-                .font(f.label(22 * s))
-                .tracking(3 * s)
+                .font(f.label(22 * t))
+                .tracking(3 * t)
                 .opacity(0.7)
             Text(value)
-                .font(f.display(56 * s))
+                .font(f.display(56 * t))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
         }
@@ -407,15 +409,15 @@ struct OverlayCanvas: View {
                             .foregroundStyle(tint)
                         Text(Fmt.shortDate(run.startDate))
                     }
-                    .font(f.label(24 * s))
+                    .font(f.label(24 * t))
                     HStack(alignment: .firstTextBaseline, spacing: 8 * s) {
                         bigNumber(Fmt.km(run.distance), size: 110)
                         Text("KM")
-                            .font(f.label(30 * s))
+                            .font(f.label(30 * t))
                             .foregroundStyle(tint)
                     }
                     Text("\(Fmt.pace(run.averagePace))/km ・ \(Fmt.duration(run.duration))")
-                        .font(f.label(30 * s))
+                        .font(f.label(30 * t))
                     if let w = run.weather {
                         HStack(spacing: 14 * s) {
                             Image(systemName: w.symbolName)
@@ -423,7 +425,7 @@ struct OverlayCanvas: View {
                             Text(w.temperatureText)
                             Text("WBGT \(w.wbgtText)")
                         }
-                        .font(f.text(24 * s))
+                        .font(f.text(24 * t))
                     }
                 }
                 .padding(36 * s)
@@ -443,17 +445,17 @@ struct OverlayCanvas: View {
     private var brand: some View {
         HStack(spacing: 10 * s) {
             Image(systemName: "figure.run")
-                .font(.system(size: 30 * s, weight: .black))
+                .font(.system(size: 30 * t, weight: .black))
                 .foregroundStyle(tint)
             Text("RUNLOG")
-                .font(f.label(30 * s))
-                .tracking(4 * s)
+                .font(f.label(30 * t))
+                .tracking(4 * t)
         }
     }
 
     private func bigNumber(_ text: String, size: CGFloat) -> some View {
         Text(text)
-            .font(f.display(size * s))
+            .font(f.display(size * t))
             .lineLimit(1)
             .minimumScaleFactor(0.4)
     }
@@ -472,17 +474,17 @@ struct OverlayCanvas: View {
                       center: Bool = false, valueSize: CGFloat = 84) -> some View {
         VStack(alignment: center ? .center : .leading, spacing: 4 * s) {
             Text(label)
-                .font(f.label(22 * s))
-                .tracking(3 * s)
+                .font(f.label(22 * t))
+                .tracking(3 * t)
                 .opacity(0.75)
             HStack(alignment: .firstTextBaseline, spacing: 4 * s) {
                 Text(value)
-                    .font(f.display(valueSize * s))
+                    .font(f.display(valueSize * t))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                 if let unit {
                     Text(unit)
-                        .font(f.label(valueSize * 0.33 * s))
+                        .font(f.label(valueSize * 0.33 * t))
                         .opacity(0.75)
                 }
             }
@@ -493,17 +495,17 @@ struct OverlayCanvas: View {
     private func centered(_ label: String, _ value: String, unit: String?) -> some View {
         VStack(spacing: 2 * s) {
             Text(label)
-                .font(f.label(24 * s))
-                .tracking(6 * s)
+                .font(f.label(24 * t))
+                .tracking(6 * t)
                 .foregroundStyle(tint)
             HStack(alignment: .firstTextBaseline, spacing: 8 * s) {
                 Text(value)
-                    .font(f.display(150 * s))
+                    .font(f.display(150 * t))
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
                 if let unit {
                     Text(unit)
-                        .font(f.label(40 * s))
+                        .font(f.label(40 * t))
                         .opacity(0.8)
                 }
             }
@@ -522,13 +524,13 @@ struct OverlayCanvas: View {
                 Text("湿度 \(w.humidityText)")
                 HStack(spacing: 6 * s) {
                     Image(systemName: "location.north.fill")
-                        .font(.system(size: size * 0.7 * s))
+                        .font(.system(size: size * 0.7 * t))
                         .rotationEffect(.degrees(w.windDirection + 180))
                     Text(w.windText)
                 }
                 Text("WBGT \(w.wbgtText)")
             }
-            .font(f.text(size * s))
+            .font(f.text(size * t))
             .lineLimit(1)
             .minimumScaleFactor(0.5)
         }
