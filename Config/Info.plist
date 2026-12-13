@@ -12,7 +12,9 @@
 	<string>画面ロック中もランニングを記録し続けるために位置情報を使用します。</string>
 	<key>NSCameraUsageDescription</key>
 	<string>ランの記録を重ねる写真を撮影するためにカメラを使用します。</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>ステッカーを付ける動画を撮影するときに、音声も録音します。</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>作成したシェア画像を写真ライブラリに保存します。</string>
+	<string>作成したシェア画像・動画を写真ライブラリに保存します。</string>
 </dict>
 </plist>

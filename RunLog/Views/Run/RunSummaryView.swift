@@ -134,26 +134,8 @@ struct RunStatsBlock: View {
 struct SplitsView: View {
     let run: RunSnapshot
 
-    private struct Row: Identifiable {
-        let id: Int
-        let label: String
-        let pace: Double
-    }
-
-    private var rows: [Row] {
-        var result = run.splits.enumerated().map { Row(id: $0.offset, label: "\($0.offset + 1)", pace: $0.element) }
-        let restDistance = run.distance - Double(run.splits.count) * 1000
-        let restTime = run.duration - run.splits.reduce(0, +)
-        if restDistance > 50, restTime > 0 {
-            result.append(Row(id: result.count,
-                              label: String(format: "%.2f", restDistance / 1000),
-                              pace: restTime / (restDistance / 1000)))
-        }
-        return result
-    }
-
     var body: some View {
-        let items = self.rows
+        let items = run.splitRows
         let slowest = items.map(\.pace).max() ?? 1
         let fastest = items.map(\.pace).min() ?? 0
 

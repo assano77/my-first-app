@@ -45,6 +45,28 @@ struct RunSnapshot: Identifiable, Hashable {
     }
 }
 
+/// ラップ表示の 1 行
+struct SplitRow: Identifiable {
+    let id: Int
+    let label: String   // "1", "2", … 最後の端数は "0.43"
+    let pace: Double    // 秒/km
+}
+
+extension RunSnapshot {
+    /// 1km ごとのラップ + 最後の端数区間
+    var splitRows: [SplitRow] {
+        var rows = splits.enumerated().map { SplitRow(id: $0.offset, label: "\($0.offset + 1)", pace: $0.element) }
+        let restDistance = distance - Double(splits.count) * 1000
+        let restTime = duration - splits.reduce(0, +)
+        if restDistance > 50, restTime > 0 {
+            rows.append(SplitRow(id: rows.count,
+                                 label: String(format: "%.2f", restDistance / 1000),
+                                 pace: restTime / (restDistance / 1000)))
+        }
+        return rows
+    }
+}
+
 /// 保存されるランの記録
 @Model
 final class RunRecord {
