@@ -6,9 +6,10 @@ iPhone 用のランニング記録アプリ（SwiftUI / iOS 26 以降）。
 
 Claude にアプリを直してもらったあと、7 日ごとの入れ直しも、**これだけ** です。
 
-1. iPhone を Mac につなぐ（または同じ Wi-Fi にする）・**ロックを解除** しておく
-2. `my-first-app` フォルダの **「アプリを更新.command」をダブルクリック**
-3. 黒い画面に **「✔ 完了！」** と出たら、iPhone で確認
+1. **GitHub Desktop** で **Fetch origin** → **Pull origin**（7 日ごとの入れ直しだけなら不要）
+2. iPhone を Mac につなぐ（または同じ Wi-Fi にする）・**ロックを解除** しておく
+3. `my-first-app` フォルダ（または Dock）の **「アプリを更新.command」をダブルクリック**
+4. 黒い画面に **「✔ 完了！」** と出たら、iPhone で確認（Xcode は開かなくて OK）
 
 > 💡 **「アプリを更新.command」を Dock の右側（ゴミ箱の左）にドラッグ** しておくと、次からは Dock のアイコンを 1 回クリックするだけで更新できます。
 > フォルダの場所は、GitHub Desktop のメニュー **Repository → Show in Finder** で開けます。

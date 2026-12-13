@@ -1,8 +1,8 @@
 #!/bin/bash
 # ------------------------------------------------------------
 # RunLog を最新版にして iPhone に入れるスクリプト
-# 使い方：Finder でこのファイルをダブルクリックするだけ
-#   1. GitHub から最新版を取り込む
+# 使い方：GitHub Desktop で Pull origin → このファイルをダブルクリック
+#   1. GitHub から最新版を取り込む（できない場合は GitHub Desktop で取り込んだ版を使う）
 #   2. つながっている iPhone を探す
 #   3. アプリを組み立てる（ビルド）
 #   4. iPhone にインストールして起動する
@@ -31,10 +31,12 @@ if [ -n "$XCODE_APP" ] && [ -d "$XCODE_APP/Contents/Developer" ]; then
 fi
 
 step() { printf "\n\033[1;33m▶ %s\033[0m\n" "$1"; }
+note() { printf "   \033[0;36m%s\033[0m\n" "$1"; }
+export GIT_TERMINAL_PROMPT=0   # パスワードを聞かれて止まらないように
 fail() {
   printf "\n\033[1;31m✖ %s\033[0m\n\n" "$1"
   echo "この画面のスクリーンショットを Claude に送ってください。"
-  echo "（詳しい記録：$(pwd)/$LOG）"
+  echo "（詳しい記録：$(pwd)/${LOG}）"
   read -r -p "Enter キーを押すと閉じます"
   exit 1
 }
@@ -45,19 +47,20 @@ mkdir -p build
 # ------------------------------------------------------------
 # 1. 最新版を取り込む
 # ------------------------------------------------------------
-step "1/4 GitHub から最新版を取り込んでいます…"
+step "1/4 最新版を確認しています…"
 BEFORE=$(git rev-parse HEAD 2>/dev/null)
-git fetch origin >> "$LOG" 2>&1 || fail "GitHub に接続できませんでした。インターネットにつながっているか確認してください。"
-git pull --autostash --no-edit >> "$LOG" 2>&1 || { tail -n 10 "$LOG"; fail "最新版の取り込みに失敗しました。"; }
-AFTER=$(git rev-parse HEAD 2>/dev/null)
-git log -1 --format="   最新の更新：%s"
-
-# このスクリプト自体が新しくなっていたら、新しい方でやり直す
-if [ "$BEFORE" != "$AFTER" ] && [ -z "${RUNLOG_RESTARTED:-}" ] \
-   && ! git diff --quiet "$BEFORE" "$AFTER" -- "$SCRIPT_NAME"; then
-  echo "   （更新用のファイル自体が新しくなったので、新しい方でやり直します）"
-  RUNLOG_RESTARTED=1 exec bash "./$SCRIPT_NAME"
+if git fetch origin >> "$LOG" 2>&1 && git pull --autostash --no-edit >> "$LOG" 2>&1; then
+  AFTER=$(git rev-parse HEAD 2>/dev/null)
+  # このスクリプト自体が新しくなっていたら、新しい方でやり直す
+  if [ "$BEFORE" != "$AFTER" ] && [ -z "${RUNLOG_RESTARTED:-}" ] \
+     && ! git diff --quiet "$BEFORE" "$AFTER" -- "$SCRIPT_NAME"; then
+    note "（更新用のファイル自体が新しくなったので、新しい方でやり直します）"
+    RUNLOG_RESTARTED=1 exec bash "./$SCRIPT_NAME"
+  fi
+else
+  note "GitHub Desktop で取り込んだ版を使います（Pull origin を先に押しておいてください）"
 fi
+git log -1 --format="   今の版：%s"
 
 # ------------------------------------------------------------
 # 2. iPhone を探す
