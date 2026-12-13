@@ -2,6 +2,19 @@
 
 iPhone 用のランニング記録アプリ（SwiftUI / iOS 26 以降）。
 
+## 📲 アプリを更新するとき（早見表）
+
+Claude にアプリを直してもらったあとは、毎回この手順で iPhone に反映します。
+
+1. Mac で **GitHub Desktop** を開く
+2. 上部の **Current Branch** が `claude/wizardly-hawking-8bpyep` になっているか確認
+3. 上部の **Fetch origin** を押す → **Pull origin** に変わったら、もう一度押す
+4. 左の **History** タブで、一番上が今回の更新になっているか確認
+5. Xcode でメニューの **Product → Clean Build Folder**（`⌘` + `Shift` + `K`）
+6. Xcode 上部中央の実行先が **自分の iPhone** になっているか確認して **▶** を押す
+
+うまくいかないときは、下の「困ったときは」を見るか、画面のスクリーンショットを Claude に送ってください。
+
 ## 機能
 
 - **GPS 計測**：スタート（3・2・1 カウントダウン）／一時停止／再開／ゴール（長押しで終了）
