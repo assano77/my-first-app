@@ -246,11 +246,21 @@ Mac につないで Xcode で iPhone を選ぶと、iPhone の設定に「デベ
 
 ### もっと楽にしたいとき（任意）
 
-一度ケーブルでつないだあとは、**同じ Wi-Fi にいればケーブルなしで ▶ できる** ようにもできます。
+一度ケーブルでつないで ▶ できたあとは、**iPhone と Mac が同じ Wi-Fi にいれば、ケーブルなしでも ▶ できます。**
+最近の Xcode では **自動で有効になる** ので、特別な設定はいりません（昔の「Connect via network」のチェックは今はありません）。
 
-1. ケーブルでつないだ状態で、Xcode のメニュー **Window → Devices and Simulators**（`⌘` + `Shift` + `2`）
-2. 左の一覧で自分の iPhone を選び、**Connect via network** にチェック
-3. 次回から、iPhone と Mac が同じ Wi-Fi にあれば、実行先に iPhone が出てきます（地球儀マーク付き）
+1. ケーブルを抜く（iPhone と Mac は同じ Wi-Fi のまま）
+2. iPhone のロックを解除しておく
+3. Xcode 上部中央の実行先をクリック → 自分の iPhone が出ていれば選んで **▶**
+   - ケーブルなしのときは、iPhone 名の横に **地球儀のようなマーク** が付きます
+
+**iPhone が出てこないとき**
+
+- iPhone と Mac が **同じ Wi-Fi** か確認（ゲスト用 Wi-Fi や、iPhone がモバイル通信になっていると不可）
+- iPhone のロックを解除して 1 分ほど待つ
+- Mac・iPhone の **VPN をオフ** にする
+- Xcode のメニュー **Window → Devices and Simulators** で自分の iPhone を選び、**Show as run destination** にチェックが入っているか確認
+- それでもだめならケーブルでつなぐ（いつでもケーブルなら確実です）
 
 ---
 
