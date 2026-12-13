@@ -1,8 +1,8 @@
-# R-Log 🏃
+# Paceprint 🏃
 
 iPhone 用のランニング記録アプリ（SwiftUI / iOS 26 以降）。
 
-> アプリ名は **R-Log**（ホーム画面の表示名）。Xcode のプロジェクト名・フォルダ名は以前のまま `RunLog` です。
+> アプリ名は **Paceprint**（ホーム画面の表示名。旧 RunLog → R-Log）。Xcode のプロジェクト名・フォルダ名は以前のまま `RunLog` です。
 
 ## 📲 アプリを更新するとき（早見表）
 

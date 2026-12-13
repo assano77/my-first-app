@@ -407,7 +407,7 @@ struct OverlayCanvas: View {
             HStack {
                 VStack(alignment: .leading, spacing: 10 * s) {
                     HStack(spacing: 10 * s) {
-                        RLogMark(color: tint)
+                        BrandMark(color: tint)
                             .frame(width: 26 * t, height: 26 * t)
                         Text(Fmt.shortDate(run.startDate))
                     }
@@ -447,9 +447,9 @@ struct OverlayCanvas: View {
 
     private var brand: some View {
         HStack(spacing: 10 * s) {
-            RLogMark(color: tint)
+            BrandMark(color: tint)
                 .frame(width: 32 * t, height: 32 * t)
-            Text("R-LOG")
+            Text("PACEPRINT")
                 .font(f.label(30 * t))
                 .tracking(4 * t)
         }

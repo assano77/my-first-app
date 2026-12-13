@@ -3,9 +3,9 @@ import SwiftUI
 // シェア画像（外部に投稿される画像）では、Apple の SF Symbols を使わず、
 // ここで描いたオリジナルのマークだけを使う。
 
-// MARK: - R-Log のマーク（ルートを表すジグザグ線）
+// MARK: - Paceprint のマーク（ルートを表すジグザグ線）
 
-struct RLogMark: View {
+struct BrandMark: View {
     var color: Color = Theme.accent
 
     var body: some View {

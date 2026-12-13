@@ -1,6 +1,6 @@
-# R-Log（iPhone ランニングアプリ）開発メモ
+# Paceprint（iPhone ランニングアプリ）開発メモ
 
-- アプリの表示名は **R-Log**（旧 RunLog）。Xcode のプロジェクト名・ターゲット名・フォルダ名・Bundle ID は `RunLog` のまま（変えると記録やスクリプトが壊れる）。
+- アプリの表示名は **Paceprint**（旧 RunLog → R-Log。「R-Log」は同名アプリがあったため変更）。Xcode のプロジェクト名・ターゲット名・フォルダ名・Bundle ID は `RunLog` のまま（変えると記録やスクリプトが壊れる）。
 
 ## ユーザーについて
 
@@ -80,7 +80,7 @@
 
 ## 開発の注意
 
-- **権利まわり**：他社アプリ（Nike Run Club・Strava など）の名前・ロゴ・特徴的な見た目は使わない。メインカラーは R-Log ブルー（黄緑の「ボルト」系は使わない）。シェア画像（外部に投稿されるもの）には SF Symbols を使わず、`RLogGlyphs.swift` のオリジナルの絵を使う。天気を表示する場所には Open-Meteo の出典を出す（CC BY 4.0）。
+- **権利まわり**：他社アプリ（Nike Run Club・Strava など）の名前・ロゴ・特徴的な見た目は使わない。メインカラーは Paceprint ブルー（黄緑の「ボルト」系は使わない）。シェア画像（外部に投稿されるもの）には SF Symbols を使わず、`BrandGlyphs.swift` のオリジナルの絵を使う。天気を表示する場所には Open-Meteo の出典を出す（CC BY 4.0）。
 
 - **作業ブランチは `main`**。ユーザーは **`main` への直接 push を許可している**（2026-12 にユーザー本人が依頼）。GitHub Desktop も `main` を選んでいる。作業前に `git fetch` して最新の `main` から始める。
 - セッションの都合で `main` 以外のブランチに push した場合は、作業後に `main` へ取り込む（fast-forward / merge）。取り込めないときは、そのことと GitHub Desktop で切り替えるブランチ名をユーザーに伝える。
