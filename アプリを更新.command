@@ -18,8 +18,16 @@ LOG="build/last-build.log"
 DEVICES_JSON="build/devices.json"
 
 # Xcode 本体のツールを使う（コマンドラインツールだけの設定になっていても動くように）
-if [ -d "/Applications/Xcode.app/Contents/Developer" ]; then
-  export DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer"
+find_xcode() {
+  for app in /Applications/Xcode.app /Applications/Xcode*.app "$HOME/Applications/Xcode.app" "$HOME/Applications"/Xcode*.app; do
+    if [ -x "$app/Contents/Developer/usr/bin/xcodebuild" ]; then echo "$app"; return; fi
+  done
+  # 別の場所・別の名前で入っている場合は Spotlight で探す
+  mdfind "kMDItemCFBundleIdentifier == 'com.apple.dt.Xcode'" 2>/dev/null | head -n 1
+}
+XCODE_APP="$(find_xcode)"
+if [ -n "$XCODE_APP" ] && [ -d "$XCODE_APP/Contents/Developer" ]; then
+  export DEVELOPER_DIR="$XCODE_APP/Contents/Developer"
 fi
 
 step() { printf "\n\033[1;33m▶ %s\033[0m\n" "$1"; }
@@ -55,8 +63,9 @@ fi
 # 2. iPhone を探す
 # ------------------------------------------------------------
 step "2/4 iPhone を探しています…"
+echo "   使う Xcode：${XCODE_APP:-（見つかりません）}"
 xcrun --find devicectl >/dev/null 2>&1 \
-  || fail "Xcode のツールが見つかりません。Xcode を一度開いて、追加のインストールが出たら完了させてください。"
+  || fail "Xcode のツールが見つかりません。Xcode を一度開いて、追加のインストールが出たら完了させてください。Xcode を「アプリケーション」フォルダ以外に置いている場合は、そのことを Claude に伝えてください。"
 
 rm -f "$DEVICES_JSON"
 xcrun devicectl list devices --json-output "$DEVICES_JSON" >> "$LOG" 2>&1
