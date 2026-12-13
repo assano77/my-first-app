@@ -31,7 +31,7 @@
 
 - ユーザーが使っているブランチ：`claude/wizardly-hawking-8bpyep`。作業前に `git fetch` して、リモートの変更（ユーザーが push した Team 設定など）を取り込んでから始める。
 - 別のブランチで作業することになった場合は、ユーザーに GitHub Desktop の Current Branch をそのブランチに切り替えてもらう（スクリプトは今いるブランチを取り込む）。
-- `アプリを更新.command`：git pull を試みる（ターミナルの git には GitHub の認証がないので失敗することが多い → GitHub Desktop で Pull 済みの版を使う）→ xcodebuild（-target RunLog、DEVELOPMENT_TEAM を指定）→ `xcrun devicectl` で iPhone にインストール・起動。ユーザーの Team ID は `65A323HDYK`。
+- `アプリを更新.command`（**ユーザーの Mac で動作確認済み**）：git pull を試みる（ターミナルの git には GitHub の認証がないので失敗することが多い → GitHub Desktop で Pull 済みの版を使う）→ xcodebuild（-target RunLog、DEVELOPMENT_TEAM を指定）→ `xcrun devicectl` で iPhone にインストール・起動。組み立て用ファイルは iCloud 同期を避けて `~/Library/Caches/RunLog-build` に置く。ユーザーの Team ID は `65A323HDYK`。
 - `RunLog.xcodeproj/project.pbxproj` は、ユーザーの手元で Team（`DEVELOPMENT_TEAM`）が変更されていることがある。不要な変更は避ける。変更した場合は「Stash changes が必要になるかもしれない」ことを伝える。
 - プロジェクトは Xcode のフォルダ同期（objectVersion 77）を使っているので、`RunLog/` 以下にファイルを追加しても `project.pbxproj` の編集は不要。
 - クラウド環境（Linux）では Swift をビルドできない。変更後は「Mac で未ビルド」であることを正直に伝え、エラーが出たら送ってもらう。
