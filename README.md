@@ -122,7 +122,7 @@ my-first-app-…/
 6. Team を選んだあと、少し待って **赤いエラーが出なければ OK** です
    - **iPhone をまだつないでいないので、「No devices」系のエラーが出ることがあります。** ステップ 5 でつなげば消えるので気にしなくて大丈夫です
    - `Failed to register bundle identifier` / `cannot be registered to your development team` が出たら：
-     Bundle Identifier を **他の人と重ならない名前** に変えます（例：`com.tetsuya0412.runlog`）。英数字とピリオドだけ使えます
+     Bundle Identifier を **他の人と重ならない名前** に変えます（例：`com.yourname2026.runlog`）。英数字とピリオドだけ使えます
 7. 同じ画面の下の方に **Background Modes**（Location updates）が表示されていれば OK です（すでに設定済みです）
 
 > 📝 **Bundle Identifier はメモしておいてください。**
