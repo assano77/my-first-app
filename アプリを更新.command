@@ -14,8 +14,10 @@ SCRIPT_NAME="$(basename "$0")"
 
 BUNDLE_ID="com.assano77.runlog"
 TEAM_ID="65A323HDYK"
-LOG="build/last-build.log"
-DEVICES_JSON="build/devices.json"
+# 組み立て用のファイルは iCloud と同期されない場所に置く（「書類」が iCloud 同期だとロックされるため）
+WORK_DIR="$HOME/Library/Caches/RunLog-build"
+LOG="${WORK_DIR}/last-build.log"
+DEVICES_JSON="${WORK_DIR}/devices.json"
 
 # Xcode 本体のツールを使う（コマンドラインツールだけの設定になっていても動くように）
 find_xcode() {
@@ -36,12 +38,12 @@ export GIT_TERMINAL_PROMPT=0   # パスワードを聞かれて止まらない�
 fail() {
   printf "\n\033[1;31m✖ %s\033[0m\n\n" "$1"
   echo "この画面のスクリーンショットを Claude に送ってください。"
-  echo "（詳しい記録：$(pwd)/${LOG}）"
+  echo "（詳しい記録：${LOG}）"
   read -r -p "Enter キーを押すと閉じます"
   exit 1
 }
 
-mkdir -p build
+mkdir -p "$WORK_DIR"
 : > "$LOG"
 
 # ------------------------------------------------------------
@@ -125,18 +127,36 @@ echo "   見つかりました：${DEVICE_NAME:-iPhone}"
 # 3. ビルド
 # ------------------------------------------------------------
 step "3/4 アプリを組み立てています…（1〜3 分かかります）"
-xcodebuild \
-  -project RunLog.xcodeproj \
-  -target RunLog \
-  -configuration Debug \
-  -sdk iphoneos \
-  -allowProvisioningUpdates \
-  DEVELOPMENT_TEAM="$TEAM_ID" \
-  SYMROOT="$(pwd)/build" \
-  build >> "$LOG" 2>&1 \
-  || { echo ""; grep -E "error:" "$LOG" | sort -u | head -n 20; fail "組み立て（ビルド）でエラーが出ました。"; }
+build_app() {
+  xcodebuild \
+    -project RunLog.xcodeproj \
+    -target RunLog \
+    -configuration Debug \
+    -sdk iphoneos \
+    -allowProvisioningUpdates \
+    DEVELOPMENT_TEAM="$TEAM_ID" \
+    SYMROOT="${WORK_DIR}/products" \
+    OBJROOT="${WORK_DIR}/intermediates" \
+    build >> "$LOG" 2>&1
+}
+BUILD_OK=""
+for attempt in 1 2 3; do
+  if build_app; then BUILD_OK=1; break; fi
+  # 「database is locked」は少し待つと直ることが多いので、やり直す
+  if grep -q "database is locked" "$LOG" && [ "$attempt" -lt 3 ]; then
+    note "少し待ってからやり直します…（${attempt} 回目）"
+    sleep 5
+    continue
+  fi
+  break
+done
+if [ -z "$BUILD_OK" ]; then
+  echo ""
+  grep -E "error:" "$LOG" | sort -u | head -n 20
+  fail "組み立て（ビルド）でエラーが出ました。"
+fi
 
-APP="build/Debug-iphoneos/RunLog.app"
+APP="${WORK_DIR}/products/Debug-iphoneos/RunLog.app"
 [ -d "$APP" ] || fail "組み立てたアプリが見つかりません。"
 
 # ------------------------------------------------------------
